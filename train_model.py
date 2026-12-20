@@ -7,6 +7,21 @@ import joblib
 import mlflow
 import pandas as pd
 
+# Display training environment versions
+
+import sys
+import sklearn
+import pandas
+import numpy
+import joblib
+
+print("Python version:", sys.version)
+print("scikit-learn version:", sklearn.__version__)
+print("pandas version:", pandas.__version__)
+print("numpy version:", numpy.__version__)
+print("joblib version:", joblib.__version__)
+
+
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.compose import ColumnTransformer
