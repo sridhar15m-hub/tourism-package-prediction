@@ -1,0 +1,61 @@
+name: Tourism Package Prediction Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+
+  # Job 1: Validate and prepare the dataset
+  data_preparation:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas scikit-learn
+
+      - name: Validate dataset
+        run: python validate_data.py
+
+      - name: Prepare training and testing datasets
+        run: python prepare_data.py
+
+      - name: Upload train and test datasets
+        uses: actions/upload-artifact@v4
+        with:
+          name: tourism-data-splits
+          path: processed_data/
+          if-no-files-found: error
+
+  # Job 2: Verify files received from previous job
+  verify_data:
+    needs: data_preparation
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Download train and test datasets
+        uses: actions/download-artifact@v4
+        with:
+          name: tourism-data-splits
+          path: processed_data/
+
+      - name: Verify downloaded datasets
+        run: |
+          echo "Checking downloaded files..."
+          ls -l processed_data/
+          test -s processed_data/train.csv
+          test -s processed_data/test.csv
+          echo "Both datasets downloaded successfully!"
